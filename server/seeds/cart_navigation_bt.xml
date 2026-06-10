@@ -1,0 +1,22 @@
+<root BTCPP_format="4" main_tree_to_execute = "Cart_Navigation" >
+  <BehaviorTree ID="Cart_Navigation">
+    <% if (route.isLoop ) { %>
+      <Repeat num_cycles="-1">
+    <% } %>
+        <Sequence name="root_sequence">
+    <% route.waypoints.forEach( function(wp) { %>
+          <NavigateToWaypoint waypoint_name="<%= wp.waypointName %>"/> 
+      <% if (wp.announcementFile1) { %>
+          <PlayAnnouncement file="<%= wp.announcementFile1.toString() %>"/>
+      <% } %>
+          <ShowMessage message="<%=wp.messageText%>" button="<%=wp.buttonText%>" timeout="<%=wp.waitTime%>">
+      <% if (wp.announcementFile2) { %>
+          <PlayAnnouncement file="<%= wp.announcementFile2.toString() %>"/>
+      <% } %>
+    <% }) %>
+        </Sequence>
+    <% if (route.isLoop ) { %>
+      </Repeat>
+    <% } %>
+  </BehaviorTree>
+</root>

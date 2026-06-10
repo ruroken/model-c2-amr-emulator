@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>Quasi Robot Mockup</title>
+  <style>
+    td {
+      font-size: small;
+    }
+  </style>
+</head>
+
+<body>
+  <script>
+    var ws = null;
+    var robotConfig;
+    const updateConfig = function () {
+      const table = document.getElementById('robot_config')
+      table.innerHTML = ''
+      if (!robotConfig) return
+
+      for (const property in robotConfig) {
+        if (property === "cloud_connect") continue
+        let row = table.insertRow()
+        row.insertCell().appendChild(document.createTextNode(property + ': '))
+        row.insertCell().appendChild(document.createTextNode(robotConfig[property]))
+      }
+    }
+
+    var openFile = function (event) {
+      if (ws) {
+        ws.close()
+        ws = null
+      }
+      var input = event.target;
+      robotConfig = undefined
+      updateConfig()
+
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          robotConfig = JSON.parse(reader.result)
+        } catch (e) {
+          alert(e)
+          return
+        }
+        if (!robotConfig.cloud_connect?.auth_token) {
+          robotConfig = undefined
+          alert("Invalid robot_config.json")
+          return
+        }
+        updateConfig()
+      }
+      reader.readAsText(input.files[0])
+    }
+  </script>
+
+  <h1>Quasi Robot Mockup</h1>
+  Robot Config:
+  <input type='file' accept='application/json' onchange='openFile(event)'><br>
+  <div id='output' style="margin-bottom: 5px;">
+    <table id='robot_config' style="margin-left: 20px; width: 300px;">
+    </table>
+  </div>
+  Robot busy: <input type="checkbox" id="robot_busy" style="margin-bottom: 15px;" /><br />
+  Server URI: <input class="draw-border" id="uri" size="47" value="wss://connect.quasi.ai:443"
+    style="margin-bottom: 5px;">
+  <button class="echo-button" id="connect">Connect</button>
+  <button class="echo-button" id="disconnect">Disconnect</button><br>
+  <pre id="messages"
+    style="width: 800px; height: 400px; white-space: normal; overflow: auto; border: solid 1px #cccccc; margin-bottom: 5px;"></pre>
+  <script>
+    let manual_control = false
+    const startTime = new Date()
+    let updateTimerId
+    let battery = null
+    let distanceTraveled = 0
+    let pose = null
+    let justRebooted = true
+
+    function updateStatus() {
+      const endTime = new Date()
+      const uptime = (endTime.getTime() - startTime.getTime()) / 1000
+      sendMessage({ robotStatus: { uptime, distanceTraveled, battery, pose, mode: robotConfig.robot_mode } })
+      justRebooted = false
+    }
+
+    function showMessage(msg) {
+      messages.innerText += msg + "\n";
+      messages.scrollTop = messages.scrollHeight - messages.clientHeight;
+    }
+
+    const sendMessage = (obj) => {
+      ws.send(JSON.stringify(obj))
+      showMessage("send:" + JSON.stringify(obj))
+    }
+
+    const send_env_status = () => {
+      const status = {}
+      if (robotConfig.environment)
+        status.environment = robotConfig.environment
+
+      if (robotConfig.robot_mode)
+        status.robot_mode = robotConfig.robot_mode
+
+      if (robotConfig.map_version)
+        status.map_version = robotConfig.map_version
+
+      if (robotConfig.have_new_map)
+        status.have_new_map = robotConfig.have_new_map
+
+      if (robotConfig.detection_model_version)
+        status.detection_model_version = robotConfig.detection_model_version
+
+      sendMessage({ clientMsg: { type: 'envInfo', value: status } })
+    }
+
+    const handleMessage = (message) => {
+      let obj
+      try {
+        obj = JSON.parse(message)
+      } catch (e) {
+        showMessage("server data error: json : " + e.message + ", data: \"" << message << "\"");
+        return
+      }
+
+      showMessage("received:" + JSON.stringify(obj))
+
+      const type = obj.type
+      const value = obj.value
+      switch (type) {
+        case 'manualControl':
+          if (value) {
+            console.log(robot_busy)
+            if (robot_busy.checked) {
+              manual_control = false
+              sendMessage({ clientMsg: { type: 'controlRefused', value: 'Robot busy with task' } })
+            } else {
+              manual_control = true
+              sendMessage({ clientMsg: { type: 'controlGranted' } })
+            }
+          } else {
+            manual_control = false
+          }
+          break
+        case 'getEnvInfo':
+          setTimeout(send_env_status, 500)
+          break
+        case 'setEnv':
+          delete robotConfig.environment
+          delete robotConfig.robot_mode
+          delete robotConfig.map_version
+          delete robotConfig.have_new_map
+          delete robotConfig.detection_model_version
+          if (value) robotConfig.environment = value
+          updateConfig()
+          setTimeout(send_env_status, 3000)
+          break
+        case 'setMode':
+          if ((robotConfig.robot_mode || '').includes("mapping") && value === 'navigation')
+            robotConfig.have_new_map = true
+          robotConfig.robot_mode = value
+          updateConfig()
+          setTimeout(send_env_status, 2000)
+          break
+        case 'uploadMap':
+          robotConfig.map_version = (robotConfig.map_version || 0) + 1
+          delete robotConfig.have_new_map
+          updateConfig()
+          setTimeout(send_env_status, 10000)
+          break
+        case 'downloadMap':
+          delete robotConfig.have_new_map
+          robotConfig.map_version = value
+          updateConfig()
+          setTimeout(send_env_status, 10000)
+          break
+        case 'downloadDetectionModel':
+          robotConfig.detection_model_version = value
+          updateConfig()
+          setTimeout(send_env_status, 5000)
+          break
+        default:
+          break
+      }
+    }
+
+    connect.onclick = function () {
+      if (!robotConfig) {
+        alert('Please load robot config')
+      }
+      if (ws) {
+        ws.close();
+        ws = null
+      }
+      ws = new WebSocket(uri.value + '/ws?robottoken=' + robotConfig.cloud_connect.auth_token)
+      ws.onopen = function (ev) {
+        showMessage("[connection opened]");
+        updateTimerId = setInterval(updateStatus, 5000)
+      };
+      ws.onclose = function (ev) {
+        showMessage("[connection closed]");
+        if (updateTimerId) {
+          clearInterval(updateTimerId)
+          updateTimerId = undefined
+        }
+      };
+      ws.onmessage = function (ev) {
+        handleMessage(ev.data);
+      };
+      ws.onerror = function (ev) {
+        showMessage("[error]");
+        console.log(ev);
+      };
+    }
+    disconnect.onclick = function () {
+      if (ws) {
+        ws.close();
+        ws = null
+      }
+    }
+  </script>
+</body>
+
+</html>

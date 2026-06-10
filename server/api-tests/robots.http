@@ -1,0 +1,145 @@
+@baseUrl = {{$dotenv BASEURL}}
+@robotId = {{$dotenv ROBOTID}}
+@user = {{$dotenv USERNAME}}
+@password = {{$dotenv PASSWORD}}
+
+@waypoint = {{$dotenv WAYPOINT}}
+@routeName = {{$dotenv ROUTE}}
+
+@sourceRobotId = {{$dotenv SOURCEROBOTID}}
+@originUUID = {{$dotenv ORIGINUUID}}
+###
+# @name login
+POST {{baseUrl}}/api/v1/auth/login HTTP/1.1
+content-type: application/json
+
+{
+  "username": "{{user}}",
+  "password": "{{password}}"
+}
+
+###
+# @name refreshtoken
+GET {{baseUrl}}/api/v1/auth/refresh-token
+Content-Type: application/json
+
+###
+@authToken = {{login.response.body.$.accessToken}}
+@authToken = {{refreshtoken.response.body.$.accessToken}}
+
+# @name robots
+GET {{baseUrl}}/api/v1/robots
+Content-Type: application/json
+authorization: Bearer {{authToken}}
+
+###
+# @name robot
+GET {{baseUrl}}/api/v1/robots/{{robotId}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name robotInfo
+GET {{baseUrl}}/api/v1/robots/{{robotId}}/info
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name navigateTo
+POST {{baseUrl}}/api/v1/robots/{{robotId}}/navigate/{{waypoint}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name cancelNavigate
+POST {{baseUrl}}/api/v1/robots/{{robotId}}/cancelNavigate
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name startRoute
+POST {{baseUrl}}/api/v1/robots/{{robotId}}/startRoute/{{routeName}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+# ###
+# # @name cancelRoute
+# POST {{baseUrl}}/api/v1/robots/{{robotId}}/cancelRoute
+# Content-Type: application/json
+# Authorization: Bearer {{authToken}}
+
+###
+# @name getWaypoints
+GET {{baseUrl}}/api/v1/robots/{{robotId}}/waypoints
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name copyRobotMapZones
+PATCH {{baseUrl}}/api/v1/robots/{{robotId}}/{{originUUID}}/copyzonesfrom/{{sourceRobotId}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name copyRoutes
+PATCH {{baseUrl}}/api/v1/robots/{{robotId}}/{{originUUID}}/copyroutesfrom/{{sourceRobotId}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name genRobotAuthToken
+GET {{baseUrl}}/api/v1/robots/{{robotId}}/genAuthToken
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+# @name getMapData
+GET {{baseUrl}}/api/v1/robots/{{robotId}}/mapData
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+@robotToken = {{genRobotAuthToken.response.body.$.token}}
+
+# ###
+# # @name checkAuthToken
+# GET {{baseUrl}}/api/v1/robots/{{robotId}}/checkAuthToken
+# Content-Type: application/json
+# Authorization: Bearer {{authToken}}
+
+# ###
+# @robotToken = {{checkAuthToken.response.body}}
+###
+###
+@robotToken = {{$dotenv ROBOT_TOKEN}}
+
+# @name uploadWaypoints
+PATCH  {{baseUrl}}/api/v1/robots/updateWaypoints
+Content-Type: application/json
+Authorization: Bearer {{robotToken}}
+
+< ./waypoints.json
+
+###
+# @name uploadMapFile
+PATCH  {{baseUrl}}/api/v1/robots/mapfile
+Content-Type: application/x-xz
+Authorization: Bearer {{robotToken}}
+
+< rtabmap.tar.xz
+
+###
+# @name routesData
+GET {{baseUrl}}/api/v1/robots/routes
+Content-Type: application/json
+Authorization: Bearer {{robotToken}}
+
+###
+# @name checkSoftwareUpdate
+GET {{baseUrl}}/api/v1/robots/checkSoftwareUpdate
+Content-Type: application/json
+Authorization: Bearer {{robotToken}}
+
+{
+  "current_version": "3.0.0"
+}

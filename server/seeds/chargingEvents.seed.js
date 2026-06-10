@@ -1,0 +1,68 @@
+// Copyright (C) 2017-2023 Quasi, Inc. All Rights Reserved.
+module.exports = [{
+  "robot": "6177306826e0b47d7365da46",
+  "station": "62fb8f770fd186c49d20fe34",
+  "inTimestamp": "2022-09-16T07:39:09.983Z",
+  "outTimestamp": "2022-09-16T12:52:57.242Z",
+  "energyUsed": 100,
+  "batteryIn": 20,
+  "batteryOut": 80,
+  "rate": 3,
+  "company": "61660219c25fe3cae2d1dcac",
+  "createdAt": "2022-09-16T07:39:09.983Z"
+}, {
+  "robot": "6177306826e0b47d7365da46",
+  "station": "62fb8f770fd186c49d20fe34",
+  "inTimestamp": "2022-09-16T07:39:09.983Z",
+  "outTimestamp": "2022-09-16T13:52:57.242Z",
+  "energyUsed": 110,
+  "batteryIn": 25,
+  "batteryOut": 75,
+  "rate": 2,
+  "company": "61660219c25fe3cae2d1dcac",
+  "createdAt": "2022-09-14T07:39:09.983Z"
+}, {
+  "robot": "6177306826e0b47d7365da46",
+  "station": "62fb8f770fd186c49d20fe34",
+  "inTimestamp": "2022-09-16T14:39:09.983Z",
+  "outTimestamp": "2022-09-16T15:52:57.242Z",
+  "energyUsed": 150,
+  "batteryIn": 5,
+  "batteryOut": 92,
+  "rate": 5,
+  "company": "62cef609afef65fce37d377c",
+  "createdAt": "2022-09-14T07:39:09.983Z"
+}, {
+  "robot": "62c23279184d8250cedd5db9",
+  "station": "62fb9626bfe141c01ea998fa",
+  "inTimestamp": "2022-09-16T14:39:09.983Z",
+  "outTimestamp": "2022-09-16T15:52:57.242Z",
+  "energyUsed": 10,
+  "batteryIn": 50,
+  "batteryOut": 70,
+  "rate": 2,
+  "company": "61660219c25fe3cae2d1dcac",
+  "createdAt": "2022-09-14T07:39:09.983Z"
+}, {
+  "robot": "62c23279184d8250cedd5db9",
+  "station": "62fb9626bfe141c01ea998fa",
+  "inTimestamp": "2022-09-16T14:39:09.983Z",
+  "outTimestamp": "2022-09-16T15:52:57.242Z",
+  "energyUsed": 40,
+  "batteryIn": 10,
+  "batteryOut": 82,
+  "rate": 4,
+  "company": "62cef609afef65fce37d377c",
+  "createdAt": "2022-09-14T07:39:09.983Z"
+}, {
+  "robot": "62c23279184d8250cedd5db9",
+  "station": "62fb9626bfe141c01ea998fa",
+  "inTimestamp": "2022-09-16T14:39:09.983Z",
+  "outTimestamp": "2022-09-16T15:52:57.242Z",
+  "energyUsed": 150,
+  "batteryIn": 5,
+  "batteryOut": 92,
+  "rate": 2,
+  "company": "62cef609afef65fce37d377c",
+  "createdAt": "2022-09-16T07:39:09.983Z"
+}]
